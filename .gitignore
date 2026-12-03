@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+
+# Environment
+.env.local
+.env.*.local
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Python 字节码（backend/.gitignore 只覆盖自身目录，docs/scripts 另需兜底）
+__pycache__/
+*.py[cod]
+
+# Testing
+coverage/
+
+# 启动脚本运行时产物（PID / 日志，由 scripts/start-all.sh 写入）
+.run/
+
+# conda env export 的机器相关快照（含 CUDA / Windows 专属包），依赖以
+# backend/requirements.txt 为准，不用环境导出文件
+environment.yml
+
+# Misc
+*.tgz

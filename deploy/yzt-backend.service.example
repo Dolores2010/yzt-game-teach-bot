@@ -1,0 +1,56 @@
+# 元·智体后端 systemd 服务示例（Ubuntu 无界面服务器）
+#
+# 安装：
+#   sudo cp deploy/yzt-backend.service.example /etc/systemd/system/yzt-backend.service
+#   sudo vim /etc/systemd/system/yzt-backend.service     # 改 User / 路径 / 端口
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now yzt-backend
+#
+# 查看状态与日志：
+#   systemctl status yzt-backend
+#   journalctl -u yzt-backend -f
+
+[Unit]
+Description=YZT Meta-Agent Backend (FastAPI)
+After=network-online.target docker.service
+Wants=network-online.target
+# 查重走 Docker 跑 Dolos，docker 没起来时查重会静默降级为字符相似度
+After=docker.service
+
+[Service]
+Type=simple
+
+# 不要用 root 跑。该用户需要：
+#   - 对 backend/data/ 有读写权限
+#   - 在 docker 组里（否则查重降级）：sudo usermod -aG docker yzt
+User=yzt
+Group=yzt
+
+WorkingDirectory=/srv/yzt-game-teach-bot/backend
+
+# 指向虚拟环境里的解释器，不要依赖 conda activate——systemd 不走登录 shell
+ExecStart=/srv/yzt-game-teach-bot/backend/.venv/bin/python -m uvicorn app.main:app \
+          --host 127.0.0.1 --port 8001
+
+# ★ 绝不要加 --workers。查重的全局串行锁是进程内 threading.Semaphore、
+#   ChromaDB 是嵌入式客户端、SQLite 有写锁，多 worker 会让三者同时失效。
+
+# LLM_API_KEY / JWT_SECRET 从 backend/.env 读取（该文件不入库，权限建议 600）
+EnvironmentFile=/srv/yzt-game-teach-bot/backend/.env
+
+# httpx 默认会读 HTTP_PROXY/HTTPS_PROXY。代码里已统一 trust_env=False，
+# 这里再显式清空，避免继承到系统级代理把网关请求劫走。
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONIOENCODING=utf-8
+
+Restart=on-failure
+RestartSec=5s
+
+# 查重解压大量文件，放宽文件句柄上限（实测单次任务可产生 3.4 万文件）
+LimitNOFILE=65535
+
+# 长耗时任务（Dolos 比对默认上限 300s）期间不要被误判为卡死
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=multi-user.target

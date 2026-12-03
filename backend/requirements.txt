@@ -1,0 +1,38 @@
+# 元·智体 —— 智能答疑与 RAG 模块依赖
+# Python 3.10+（已在 3.13 验证）
+
+# Web 框架
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9        # FastAPI 文件上传所需
+
+# HTTP 客户端
+httpx>=0.27
+
+# OpenAI SDK（远程大模型 API）
+openai>=1.0
+
+# 数据校验
+pydantic>=2.6
+
+# ORM / authentication / environment configuration
+SQLAlchemy>=2.0
+bcrypt>=4.0
+PyJWT>=2.8
+python-dotenv>=1.0
+
+# 科学计算（查重相似度矩阵 / MinHash）
+numpy>=1.26
+
+# 向量数据库
+chromadb>=0.5.0
+
+# 文档解析
+PyPDF2>=3.0                     # PDF
+python-docx>=1.1.0             # Word(.docx)
+python-pptx>=1.0.0            # PowerPoint(.pptx)
+# 表格类课件（教学日历、成绩模板等）。两者均为纯 Python、wheel 无本地编译，
+# 可离线安装，不外发任何数据；且均为函数内延迟 import，缺装时只报「缺少解析依赖」，
+# 不影响其他格式继续入库。
+openpyxl>=3.1.0                 # Excel(.xlsx)
+xlrd>=2.0.1                     # Excel 97-2003(.xls)，2.0 起仅保留 .xls，正是所需

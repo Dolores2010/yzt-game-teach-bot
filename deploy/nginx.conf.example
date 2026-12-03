@@ -1,0 +1,114 @@
+# 元·智体 Nginx 站点配置示例（生产 / 内网服务器部署）
+#
+# 安装：
+#   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/yzt
+#   sudo ln -sf /etc/nginx/sites-available/yzt /etc/nginx/sites-enabled/yzt
+#   sudo rm -f /etc/nginx/sites-enabled/default    # 默认站点会抢占 80 端口
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# 前置：前端需先构建产物
+#   cd frontend && npm install && npm run build      # 产物在 frontend/dist
+# 后端需常驻（单进程，不要加 --workers，原因见文件末尾）
+#   cd backend && uvicorn app.main:app --host 127.0.0.1 --port 8001
+
+server {
+    listen      80;
+    listen      [::]:80;
+    server_name _;                      # 换成实际域名或服务器 IP
+
+    # 前端构建产物目录，按实际部署路径修改
+    root  /srv/yzt-game-teach-bot/frontend/dist;
+    index index.html;
+
+    charset utf-8;
+
+    access_log /var/log/nginx/yzt.access.log;
+    error_log  /var/log/nginx/yzt.error.log;
+
+    # ===================== 上传体积上限 =====================
+    # ★ nginx 的 client_max_body_size 默认只有 1m，这是「创建文件夹成功、
+    #   上传文件报 413」的直接原因：建文件夹是几百字节的 JSON，能过；
+    #   传课件或作业压缩包超过 1MB，nginx 在转发给后端之前就拒了。
+    #
+    # 后端自身上限是 500MB（backend/app/api/routes/file.py: MAX_UPLOAD_BYTES），
+    # 这里留出 multipart 边界与表单字段的余量设为 600m。
+    # 实测学生作业压缩包单个最大可达 313MB，不要调低。
+    client_max_body_size 600m;
+
+    # 大文件上传耗时长，默认 60s 的收包超时会中途断开
+    client_body_timeout  600s;
+    client_header_timeout 60s;
+
+    # 请求体超过此值时 nginx 落盘到 client_body_temp_path（默认
+    # /var/lib/nginx/body），该分区需要有 ≥ 单文件大小的可用空间。
+    client_body_buffer_size 1m;
+
+    # ===================== 后端 API =====================
+    location /api/ {
+        # ★ proxy_pass 末尾不要加 "/"。加了 nginx 会剥掉 location 前缀，
+        #   后端路由自身带 /api 前缀（@router.post("/api/...")），剥掉就全 404。
+        proxy_pass http://127.0.0.1:8001;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # 查重比对（DOLOS_TIMEOUT 默认 300s）、课程资料入库（解析 + 全量
+        # embedding）都会长时间不返回，默认 60s 的 proxy_read_timeout 会
+        # 让浏览器收到 504，而后端其实还在跑。
+        proxy_connect_timeout  60s;
+        proxy_send_timeout    600s;
+        proxy_read_timeout    600s;
+
+        # 课堂小助手是 SSE 流式返回。后端已经发了 X-Accel-Buffering: no，
+        # 这里再关一次，确保逐字下发而不是等整段答案攒完才吐给浏览器。
+        proxy_buffering off;
+        proxy_cache     off;
+    }
+
+    # ===================== 前端静态资源 =====================
+    # Vue Router 用的是 history 模式，刷新子路由时必须回落到 index.html，
+    # 否则 /teacher/plagiarism 这类地址直接刷新会 404。
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # 带 hash 的构建产物可以长缓存；index.html 必须不缓存，否则前端发版后
+    # 用户拿到的还是旧 HTML，引用着已被删除的 js 文件名。
+    location ~* \.(js|css|woff2?|png|jpe?g|gif|svg|ico)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    gzip              on;
+    gzip_min_length   1k;
+    gzip_comp_level   5;
+    gzip_types        text/plain text/css application/json application/javascript
+                      application/xml image/svg+xml;
+    gzip_vary         on;
+}
+
+# ===================== 部署注意事项 =====================
+#
+# 1. 后端必须单进程运行，不要加 --workers：
+#    查重的全局串行锁是进程内 threading.Semaphore、ChromaDB 是嵌入式客户端、
+#    SQLite 有写锁，多 worker 会让三者同时失效。需要扛并发就加机器，不加 worker。
+#
+# 2. 数据目录必须落在本地 SSD：backend/data/ 下的 SQLite 在 NFS / SMB 上
+#    文件锁不可靠，会出现随机的 "database is locked"。
+#
+# 3. 作业查重依赖 Dolos。DOLOS_USE_DOCKER 默认 true，需要预先拉镜像：
+#       docker pull ghcr.io/dodona-edu/dolos-cli:latest
+#    且运行后端的用户要在 docker 组里（sudo usermod -aG docker $USER，重新登录生效）。
+#    镜像缺失或无权限时查重不会报错，而是静默降级为字符相似度比对
+#    （识别不了改名和换序），务必先验证。
+#
+# 4. 磁盘按「班级数 × 学年数 × 6GB × 2（解压临时空间）+ 20GB」估算。
+#    查重会把压缩包解压到 backend/data/uploads/plagiarism_task_*/，
+#    实测一次任务可产生 3.4 万文件 / 1.25GB，需要定期清理。

@@ -1,0 +1,11 @@
+export { default as request } from '@/utils/request'
+
+export * from './modules/user'
+export * from './modules/level'
+export * from './modules/plagiarism'
+export * from './modules/rag'
+export * from './modules/dashboard'
+export * from './modules/course'
+export * from './modules/grading'
+export * from './modules/student'
+export * from './modules/term'

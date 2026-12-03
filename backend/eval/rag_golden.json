@@ -1,0 +1,25 @@
+{
+  "description": "课程小助手检索质量评测集。answerable=true 的题目必须在 corpus 中能查到答案；answerable=false 的题目在 corpus 中无答案，用于观察「无资料时最高相似度」是否可区分。keywords 用于检查检索片段是否真的包含关键信息（任一命中即算内容命中）。",
+  "items": [
+    {"question": "智能体和普通程序的关键区别是什么？", "answerable": true, "doc": "zhinengti-jichu", "keywords": ["控制流", "预先写死", "运行时"]},
+    {"question": "智能体的感知—决策—行动循环包含哪几个环节？", "answerable": true, "doc": "zhinengti-jichu", "keywords": ["感知", "决策", "行动"]},
+    {"question": "工作流和智能体的区别在哪里？", "answerable": true, "doc": "zhinengti-jichu", "keywords": ["工作流", "路径", "编排"]},
+    {"question": "ReAct 循环中观察环节的作用是什么？", "answerable": true, "doc": "zhinengti-jichu", "keywords": ["观察", "纠偏", "依据"]},
+    {"question": "为什么要在提示词里做角色设定？", "answerable": true, "doc": "tishi-gongcheng", "keywords": ["角色", "边界", "编造"]},
+    {"question": "少样本提示适合解决什么问题？", "answerable": true, "doc": "tishi-gongcheng", "keywords": ["少样本", "示例", "结构化"]},
+    {"question": "温度参数调高会带来什么影响？", "answerable": true, "doc": "tishi-gongcheng", "keywords": ["温度", "发散", "幻觉"]},
+    {"question": "要求模型输出 JSON 时要注意什么？", "answerable": true, "doc": "tishi-gongcheng", "keywords": ["JSON", "容错", "降级"]},
+    {"question": "检索到的资料和问题无关会导致什么后果？", "answerable": true, "doc": "rag-yu-xiangliang", "keywords": ["无关", "强行作答", "错误"]},
+    {"question": "文本切分的粒度应该怎么把握？", "answerable": true, "doc": "rag-yu-xiangliang", "keywords": ["切分", "粒度", "token"]},
+    {"question": "为什么要做混合检索而不是只用向量检索？", "answerable": true, "doc": "rag-yu-xiangliang", "keywords": ["混合检索", "字面", "融合"]},
+    {"question": "回答里标注引用来源有什么作用？", "answerable": true, "doc": "rag-yu-xiangliang", "keywords": ["引用", "溯源", "核对"]},
+    {"question": "资料里没有答案时系统应该怎么回复？", "answerable": true, "doc": "rag-yu-xiangliang", "keywords": ["拒答", "无法回答", "编造"]},
+    {"question": "为什么智能体上线后还要持续跑离线评测集？", "answerable": true, "doc": "pingce-yu-anquan", "keywords": ["评测集", "回归", "退化"]},
+    {"question": "安全规则和模型判断冲突时以哪个为准？", "answerable": true, "doc": "pingce-yu-anquan", "keywords": ["安全", "规则", "模型"]},
+    {"question": "为什么学生代码不能上传到外部服务？", "answerable": true, "doc": "pingce-yu-anquan", "keywords": ["隐私", "外发", "外部"]},
+    {"question": "这门课的期末考试安排在几月几日？", "answerable": false},
+    {"question": "东软网关的 API Key 是多少？", "answerable": false},
+    {"question": "2024 届软件工程专业的就业率是多少？", "answerable": false},
+    {"question": "学校图书馆周末几点关门？", "answerable": false}
+  ]
+}

@@ -1,0 +1,43 @@
+@use './variables' as *;
+
+// Override Element Plus primary color
+:root {
+  --el-color-primary: #{$color-primary};
+  // hover/active 态用更深的色阶（原 mix white 过浅，浅色背景上几乎不可见）
+  --el-color-primary-light-3: #337ecc;
+  --el-color-primary-light-5: #66a6e0;
+  --el-color-primary-light-7: #99c4ec;
+  --el-color-primary-light-8: #b3d3f1;
+  --el-color-primary-light-9: #cce2f6;
+  --el-color-primary-dark-2: #2b6cb0;
+
+  // Override border-radius
+  --el-border-radius-base: #{$radius-sm};
+  --el-border-radius-small: #{$radius-sm};
+  --el-border-radius-round: #{$radius-lg};
+
+  // Override font-family
+  --el-font-family: #{$font-family-base};
+}
+
+// Global Element Plus overrides
+.el-button {
+  font-family: var(--el-font-family);
+}
+
+.el-input,
+.el-textarea {
+  font-family: var(--el-font-family);
+}
+
+.el-message-box {
+  border-radius: $radius-md;
+}
+
+.el-dialog {
+  border-radius: $radius-md;
+}
+
+.el-card {
+  border-radius: $radius-md;
+}

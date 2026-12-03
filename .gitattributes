@@ -1,0 +1,40 @@
+# 行尾规范化：仓库内一律存 LF，检出时由各平台自行处理。
+#
+# 没有本文件时，Windows 端 core.autocrlf=true 会把 CRLF 提交进仓库，
+# Ubuntu 上 clone 出来的 *.sh 首行变成 "#!/usr/bin/env bash\r"，
+# 直接报 bad interpreter: No such file or directory。
+
+* text=auto eol=lf
+
+# 必须 LF：Linux 脚本、配置、锁文件
+*.sh    text eol=lf
+*.py    text eol=lf
+*.ts    text eol=lf
+*.vue   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.md    text eol=lf
+*.scss  text eol=lf
+
+# 必须 CRLF：Windows 批处理，用 LF 会导致 cmd 解析异常
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+
+# 二进制：禁止任何行尾/差异处理
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.docx  binary
+*.xlsx  binary
+*.pptx  binary
+*.doc   binary
+*.xls   binary
+*.db    binary
+*.woff  binary
+*.woff2 binary
